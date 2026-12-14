@@ -1,0 +1,407 @@
+# Product Intelligence Platform
+
+An end-to-end retail analytics platform built using Databricks, PySpark, Delta Lake, Machine Learning, FastAPI and Streamlit.
+
+The platform processes retail transaction data, builds an analytical warehouse, generates customer segments and product recommendations, evaluates product demand, and provides a natural-language interface for querying business data.
+
+## Project overview
+
+The project uses the H&M Personalized Fashion Recommendations dataset to build a retail analytics solution.
+
+It follows a layered data architecture:
+
+- **Bronze:** Raw CSV ingestion into Delta tables.
+- **Silver:** Data cleaning, type conversion, validation and transformation.
+- **Gold:** Analytical dimensions, fact tables and business-level aggregates.
+
+Machine learning workflows use the processed transaction data to support customer segmentation, product recommendations and demand analysis.
+
+A FastAPI backend serves the analytical outputs, while a Streamlit application provides an interactive dashboard and AI-powered data assistant.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["H&M Dataset"] --> B["Databricks"]
+    B --> C["Bronze Layer"]
+    C --> D["Silver Layer"]
+    D --> E["Gold Warehouse"]
+
+    E --> F["Customer Segmentation"]
+    E --> G["Product Recommendations"]
+    E --> H["Demand Analysis"]
+
+    F --> I["MLflow"]
+    G --> I
+    H --> I
+
+    E --> J["FastAPI Backend"]
+    F --> J
+    G --> J
+    H --> J
+
+    K["Gemini API"] --> J
+    J --> L["Streamlit Dashboard"]
+    L --> M["Business Analytics"]
+    L --> N["AI Data Assistant"]
+```
+
+## Technology stack
+
+| Area | Technologies |
+|---|---|
+| Data engineering | Databricks, PySpark, Delta Lake |
+| Data warehouse | Unity Catalog, Databricks SQL |
+| Transformation | PySpark, dbt |
+| Data quality | PySpark validation, SQL tests |
+| Machine learning | Spark MLlib, Scikit-learn, XGBoost |
+| Experiment tracking | MLflow |
+| Backend | FastAPI, Python |
+| Validation | Pydantic |
+| AI integration | Google Gemini API |
+| SQL validation | SQLGlot |
+| Frontend | Streamlit |
+| Visualization | Plotly |
+| Testing | Pytest |
+| Version control | Git, GitHub |
+
+## Data source
+
+**H&M Personalized Fashion Recommendations**
+
+Dataset files:
+
+- `articles.csv`
+- `customers.csv`
+- `transactions_train.csv`
+
+The dataset contains product information, customer attributes and historical purchase transactions.
+
+Source: https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations
+
+The dataset is historical. Any streaming events added to this project are simulated and should not be interpreted as live H&M transactions.
+
+## Data engineering pipeline
+
+### Bronze layer
+
+The Bronze layer stores source data in its original structure.
+
+Main tables:
+
+- `main.bronze.articles_raw`
+- `main.bronze.customers_raw`
+- `main.bronze.transactions_raw`
+
+Ingestion includes source metadata and ingestion timestamps.
+
+### Silver layer
+
+The Silver layer handles data preparation:
+
+- Data type conversion
+- Null handling
+- Duplicate checks
+- Invalid record handling
+- Data standardization
+- Quarantine tables for rejected records
+
+Main tables:
+
+- `main.silver.articles`
+- `main.silver.customers`
+- `main.silver.transactions`
+
+### Gold layer
+
+The Gold layer contains analytical tables designed for reporting and machine learning.
+
+| Table | Purpose |
+|---|---|
+| `dim_product` | Product attributes |
+| `dim_customer` | Customer attributes |
+| `dim_date` | Date dimension |
+| `dim_sales_channel` | Sales channel dimension |
+| `fact_transactions` | Transaction-level fact data |
+| `product_performance` | Product-level metrics |
+| `customer_metrics` | Customer-level metrics |
+
+Additional Gold tables store machine learning features and outputs.
+
+## Machine learning workflows
+
+### Customer segmentation
+
+Uses RFM-style customer features:
+
+- Recency
+- Frequency
+- Monetary value
+
+K-Means clustering groups customers based on their purchasing behaviour.
+
+Output tables:
+
+- `product_intelligence_platform.gold.customer_rfm_features`
+- `product_intelligence_platform.gold.customer_segments`
+- `product_intelligence_platform.gold.customer_segment_profiles`
+
+### Product recommendations
+
+Uses collaborative filtering with the Alternating Least Squares (ALS) algorithm.
+
+Purchase counts are used as implicit feedback.
+
+The recommendation workflow generates ranked product recommendations for customers.
+
+Output table:
+
+- `product_intelligence_platform.gold.product_recommendations`
+
+### Demand analysis
+
+Uses historical daily product transactions to create demand features.
+
+Features include:
+
+- Lagged demand
+- Rolling averages
+- Calendar attributes
+- Product identifiers
+
+XGBoost is evaluated against a rolling-average baseline using chronological validation.
+
+The current evaluation workflow should be described as historical test-period prediction unless a separate future forecasting workflow has been implemented.
+
+Output tables:
+
+- `product_intelligence_platform.gold.daily_product_demand`
+- `product_intelligence_platform.gold.demand_forecast_evaluation`
+
+## Data quality
+
+A data quality framework checks:
+
+- Missing values
+- Duplicate records
+- Invalid values
+- Referential integrity
+- Fact-to-aggregate reconciliation
+
+Results are stored in:
+
+`product_intelligence_platform.gold.data_quality_results`
+
+Failed critical checks should stop downstream execution.
+
+## Backend API
+
+The FastAPI backend exposes analytical data and AI assistant functionality.
+
+| Endpoint | Description |
+|---|---|
+| `GET /health` | API liveness |
+| `GET /ready` | Database readiness |
+| `GET /api/v1/customers/{customer_id}/segment` | Customer segment |
+| `GET /api/v1/recommendations/{customer_id}` | Product recommendations |
+| `GET /api/v1/forecasting/products/{article_id}/evaluation` | Demand evaluation |
+| `POST /api/v1/assistant/ask` | Natural-language analytics |
+
+API safeguards include:
+
+- Pydantic request validation
+- API key authentication
+- Rate limiting
+- SQL validation with SQLGlot
+- Allowlisted Gold tables
+- Query result limits
+- Server-side error handling
+
+The Databricks identity used by the API should have read-only access to the required Gold tables.
+
+## AI data assistant
+
+The AI assistant allows users to ask business questions in natural language.
+
+Example questions:
+
+- Which products have the highest transaction counts?
+- Which customer segments have the most customers?
+- Show the top-performing products.
+- What are the historical demand predictions for a product?
+
+Workflow:
+
+1. User submits a question through Streamlit.
+2. FastAPI validates the request.
+3. Gemini generates a SQL query using the supplied schema context.
+4. SQLGlot validates the generated SQL.
+5. The backend executes the validated query against Databricks.
+6. Gemini generates a business explanation from the returned data.
+7. Streamlit displays the answer, SQL and query results.
+
+The assistant is restricted to approved Gold tables. Database permissions remain an independent security control.
+
+## Project structure
+
+```text
+product-intelligence-platform/
+│
+├── databricks/
+│   ├── 01_data_ingestion/
+│   ├── 02_bronze_to_silver/
+│   ├── 03_silver_to_gold/
+│   ├── 04_data_quality/
+│   └── 05_machine_learning/
+│
+├── product-intelligence-dbt/
+│   ├── models/
+│   │   ├── staging/
+│   │   └── marts/
+│   ├── dbt_project.yml
+│   └── tests/
+│
+├── product-intelligence-api/
+│   ├── app/
+│   │   ├── routers/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   ├── config.py
+│   │   ├── security.py
+│   │   └── main.py
+│   ├── tests/
+│   └── requirements.txt
+│
+├── product-intelligence-ui/
+│   ├── pages/
+│   ├── components/
+│   ├── app.py
+│   └── requirements.txt
+│
+├── docs/
+│   └── architecture.md
+│
+└── README.md
+```
+
+Adjust this structure to match the actual repository.
+
+## Local setup
+
+### 1. Clone the repository
+
+```bash
+git clone YOUR_REPOSITORY_URL
+cd product-intelligence-platform
+```
+
+### 2. Configure the backend
+
+```bash
+cd product-intelligence-api
+
+python -m venv venv
+```
+
+Activate the environment on Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Create `.env` using `.env.example` and configure the Databricks and Gemini credentials.
+
+### 3. Run the API
+
+```bash
+uvicorn app.main:app --reload
+```
+
+API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### 4. Run the Streamlit frontend
+
+Open another terminal:
+
+```bash
+cd product-intelligence-ui
+
+python -m venv venv
+venv\Scripts\activate
+
+pip install -r requirements.txt
+```
+
+Configure the frontend environment variables, including the API URL and server-side API key.
+
+Run:
+
+```bash
+streamlit run app.py
+```
+
+## Testing
+
+Run backend tests:
+
+```bash
+cd product-intelligence-api
+
+pytest tests/ -v
+```
+
+Generate coverage:
+
+```bash
+pytest tests/ --cov=app --cov-report=term-missing
+```
+
+Tests should cover SQL validation, request validation, API behaviour and authentication.
+
+## Deployment
+
+The planned hosting arrangement is:
+
+| Component | Hosting |
+|---|---|
+| FastAPI backend | Render |
+| Streamlit frontend | Streamlit Community Cloud |
+| Data processing | Databricks |
+| Data storage | Delta Lake |
+| Machine learning outputs | Databricks Gold tables |
+
+Credentials must be configured using server-side environment variables or secrets. Never commit API keys, access tokens or database credentials.
+
+## Limitations and assumptions
+
+- The source dataset contains historical transactions, not a live event stream.
+- Simulated streaming events must be identified as synthetic.
+- Transaction rows are used as purchase interactions; they should not automatically be interpreted as unique orders.
+- Price values should not be labelled as a particular currency until their semantics are verified.
+- Customer recency is calculated relative to the maximum transaction date in the dataset.
+- Demand evaluation uses chronological historical validation; future multi-step forecasting requires a separate inference workflow.
+- Model quality and business usefulness must be evaluated using actual execution results.
+
+## Future improvements
+
+- Incremental ingestion and scheduled pipeline execution
+- Improved recommendation evaluation and popularity baselines
+- Future multi-day demand forecasting
+- Model monitoring and drift detection
+- Individual user authentication and authorization
+- Automated deployment and CI/CD
+- More advanced business analytics
+
+## Project status
+
+This repository is under development. Data pipelines, machine learning workflows, API services and frontend components should be marked complete only after their execution and testing have been verified.
