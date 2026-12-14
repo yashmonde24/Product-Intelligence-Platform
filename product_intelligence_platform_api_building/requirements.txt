@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+python-dotenv
+databricks-sql-connector
+sqlglot
+google-genai
+slowapi
+pytest
+httpx
