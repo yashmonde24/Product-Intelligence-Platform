@@ -22,7 +22,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: product-intelligence-api
+        working-directory: product_intelligence_platform_api_building
 
     env:
       DATABRICKS_SERVER_HOSTNAME: example.cloud.databricks.com
@@ -48,7 +48,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: product-intelligence-api/requirements-dev.txt
+          cache-dependency-path: product_intelligence_platform_api_building/requirements-dev.txt
 
       - name: Install dependencies
         run: |
