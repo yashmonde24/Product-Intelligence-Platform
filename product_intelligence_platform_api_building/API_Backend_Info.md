@@ -1,4 +1,6 @@
-Here, We'll expose customer segmentation, product recommendations and demand forecasts through API endpoints, with request validation and consistent response schemas. We'll also make sure the API reads saved model artifacts or Gold tables instead of retraining models for every request.
+Here, We'll expose customer segmentation, product recommendations and demand forecasts through API endpoints, with request validation and consistent response schemas. 
+
+Here, We'll also make sure the API reads saved model artifacts or Gold tables instead of retraining models for every request.
 
 The API will connect to Databricks Gold tables and return precomputed results. It will not train models when someone sends a request.
 

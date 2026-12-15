@@ -1,9 +1,8 @@
 # Pydantic checks the user's input before the request reaches Gemini. 
 # It also defines a consistent response format for Streamlit.
-from typing import Any
+
 
 from pydantic import BaseModel, Field
-
 from typing import Any, Literal
 
 class ConversationTurn(BaseModel):

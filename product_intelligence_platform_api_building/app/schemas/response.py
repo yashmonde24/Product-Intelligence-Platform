@@ -1,7 +1,7 @@
 # Pydantic will validate the structure and types of API responses.
 
 from datetime import date
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, field_validator
 
 def _stringify_id(value):
     return str(value) if value is not None else value

@@ -1,0 +1,8 @@
+# This lets the deployed backend install only its runtime dependencies, 
+# while GitHub Actions installs the additional testing tools.
+-r requirements.txt
+
+pytest
+pytest-cov
+httpx
+ruff

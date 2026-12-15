@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 from app.routers import assistant
-from tests.test_conf import client
+
 
 def test_assistant_successful_request(client):
 

@@ -8,7 +8,6 @@ The API routers won't need to create their own connections.
 # This fetches at most 501 rows to detect an overflow and returns no partial result if the limit is exceeded. 
 # The byte-size check happens after fetching those rows.
 
-from contextlib import contextmanager
 
 import json
 import logging
